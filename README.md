@@ -14,4 +14,7 @@ Without Redis it falls back to in-memory storage (fine for `npm run dev`, not fo
 ## Notes
 - Vercel has no websockets, so clients poll every 1.5s (paused when the tab is hidden).
 - Rooms keep the last 200 messages and expire after 24h idle.
-- Light rate limit: 30 messages/min per IP, to protect your API bill.
+
+
+## Rate limits
+Per IP: 10 messages/min and 400/day; 120 polls/min. Per room: 60 messages/min. Global: 5000 translated messages/day (hard cap on Anthropic spend). Messages max 500 chars. Cross-origin POSTs are rejected. Override with env vars `RL_SEND_PER_MIN`, `RL_SEND_PER_DAY`, `RL_ROOM_PER_MIN`, `RL_GLOBAL_PER_DAY`, `RL_READ_PER_MIN`.
