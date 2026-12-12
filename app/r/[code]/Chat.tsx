@@ -6,8 +6,8 @@ type Msg = {
   id: number;
   name: string;
   text: string;
-  translation: string | null;
-  from: "zh" | "en";
+  translations: Partial<Record<"en" | "zh" | "ko", string>> | null;
+  from: "en" | "zh" | "ko";
   ts: number;
   pending?: boolean;
 };
@@ -66,7 +66,7 @@ export default function Chat({ code }: { code: string }) {
     if (!t) return;
     setText("");
     const tempId = -Date.now();
-    setMsgs((c) => [...c, { id: tempId, name, text: t, translation: null, from: "en", ts: Date.now(), pending: true }]);
+    setMsgs((c) => [...c, { id: tempId, name, text: t, translations: null, from: "en", ts: Date.now(), pending: true }]);
     try {
       const r = await fetch(`/api/rooms/${code}/messages`, {
         method: "POST",
@@ -86,7 +86,7 @@ export default function Chat({ code }: { code: string }) {
     return (
       <main className="home">
         <h1>Room {code}</h1>
-        <p className="sub">What's your name? · 你叫什么名字？</p>
+        <p className="sub">What's your name? · 你叫什么名字？ · 이름이 뭐예요?</p>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -143,8 +143,14 @@ export default function Chat({ code }: { code: string }) {
               <small>{m.name}</small>
               <div className="bubble">
                 <div>{m.text}</div>
-                {m.translation ? (
-                  <div className="tr">{m.translation}</div>
+                {m.translations ? (
+                  (["en", "zh", "ko"] as const)
+                    .filter((l) => m.translations![l])
+                    .map((l) => (
+                      <div className="tr" key={l}>
+                        <span className="lg">{l.toUpperCase()}</span> {m.translations![l]}
+                      </div>
+                    ))
                 ) : m.pending ? (
                   <div className="tr">…</div>
                 ) : null}
@@ -170,7 +176,7 @@ export default function Chat({ code }: { code: string }) {
           onKeyDown={(e) => {
             if (e.key === "Enter" && (composing.current || e.nativeEvent.isComposing)) e.preventDefault();
           }}
-          placeholder="Message · 输入消息"
+          placeholder="Message · 输入消息 · 메시지"
           autoFocus
         />
         <button>Send</button>
@@ -180,7 +186,7 @@ export default function Chat({ code }: { code: string }) {
         <div className="modal" onClick={() => setShowQr(false)}>
           <div onClick={(e) => e.stopPropagation()}>
             <img src={qr} alt="Join QR" width={280} height={280} />
-            <p>Scan to join · 扫码加入</p>
+            <p>Scan to join · 扫码加入 · 스캔해서 참여</p>
             <code>{code}</code>
             <button onClick={() => navigator.clipboard?.writeText(location.href)}>Copy link</button>
             <button onClick={() => setShowQr(false)}>Close</button>

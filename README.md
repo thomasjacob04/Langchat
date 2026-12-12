@@ -1,6 +1,6 @@
 # LangChat
 
-Open chat rooms for Chinese ⇄ English speakers. Open the site, start a room, show the QR code, and anyone who scans it lands straight in the chat. Each message is auto-translated by Claude Haiku (Chinese → English, anything else → Chinese) and both versions are shown. No accounts, no encryption.
+Open chat rooms for Chinese, English and Korean speakers. Open the site, start a room, show the QR code, and anyone who scans it lands straight in the chat. Each message is auto-translated by Claude Haiku into the other two languages (English, 中文, 한국어) and all versions are shown. No accounts, no encryption.
 
 ## Deploy on Vercel (free)
 

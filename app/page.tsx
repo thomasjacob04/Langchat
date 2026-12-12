@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <main className="home">
       <h1>LangChat</h1>
-      <p className="sub">中文 ⇄ English, translated live.<br />Type in your language. Everyone reads theirs.</p>
+      <p className="sub">中文 · English · 한국어, translated live.<br />Type in your language. Everyone reads theirs.</p>
       <button className="primary" onClick={() => router.push(`/r/${newCode()}`)}>
         Start a chat · 开始聊天
       </button>
