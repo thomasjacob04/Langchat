@@ -15,6 +15,7 @@ type Msg = {
 export default function Chat({ code }: { code: string }) {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [name, setName] = useState("");
+  const [joined, setJoined] = useState(false);
   const [text, setText] = useState("");
   const [qr, setQr] = useState("");
   const [showQr, setShowQr] = useState(false);
@@ -23,12 +24,7 @@ export default function Chat({ code }: { code: string }) {
   const bottom = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let n = localStorage.getItem("lc-name");
-    if (!n) {
-      n = `Guest ${Math.floor(100 + Math.random() * 900)}`;
-      localStorage.setItem("lc-name", n);
-    }
-    setName(n);
+    setName(localStorage.getItem("lc-name") || "");
     QRCode.toDataURL(`${location.origin}/r/${code}`, { width: 480, margin: 1 }).then(setQr);
   }, [code]);
 
@@ -84,6 +80,34 @@ export default function Chat({ code }: { code: string }) {
       setMsgs((c) => c.filter((m) => m.id !== tempId));
       setText(t);
     }
+  }
+
+  if (!joined) {
+    return (
+      <main className="home">
+        <h1>Room {code}</h1>
+        <p className="sub">What's your name? · 你叫什么名字？</p>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            const n = name.trim();
+            if (!n) return;
+            setName(n);
+            localStorage.setItem("lc-name", n);
+            setJoined(true);
+          }}
+        >
+          <input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Name · 名字"
+            maxLength={30}
+            autoFocus
+          />
+          <button className="primary">Join · 加入</button>
+        </form>
+      </main>
+    );
   }
 
   return (
