@@ -49,11 +49,20 @@ export async function getMessages(room: string, after: number): Promise<Msg[]> {
   return msgs.filter((m) => m.id > after);
 }
 
-// Fixed-window rate limit, to keep the Anthropic bill sane.
-export async function allow(key: string, limit: number, windowSec: number): Promise<boolean> {
-  if (!redis) return true;
+// Fixed-window counter. Returns the count after incrementing.
+const memCounters = ((g as unknown as { __rl?: Map<string, { n: number; exp: number }> }).__rl ??= new Map());
+export async function hit(key: string, windowSec: number): Promise<number> {
+  if (!redis) {
+    const now = Date.now();
+    const cur = memCounters.get(key);
+    if (!cur || cur.exp < now) {
+      memCounters.set(key, { n: 1, exp: now + windowSec * 1000 });
+      return 1;
+    }
+    return ++cur.n;
+  }
   const k = `rl:${key}`;
   const n = await redis.incr(k);
   if (n === 1) await redis.expire(k, windowSec);
-  return n <= limit;
+  return n;
 }

@@ -17,6 +17,7 @@ export default function Chat({ code }: { code: string }) {
   const [name, setName] = useState("");
   const [joined, setJoined] = useState(false);
   const [text, setText] = useState("");
+  const [notice, setNotice] = useState("");
   const [qr, setQr] = useState("");
   const [showQr, setShowQr] = useState(false);
   const lastId = useRef(0);
@@ -73,9 +74,15 @@ export default function Chat({ code }: { code: string }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ name, text: t }),
       });
-      const d = await r.json();
+      const d = await r.json().catch(() => ({}));
       setMsgs((c) => c.filter((m) => m.id !== tempId));
-      if (d.message) merge([d.message]);
+      if (d.message) {
+        merge([d.message]);
+        setNotice("");
+      } else {
+        setText(t); // keep what they typed
+        setNotice(d.error || "Couldn't send");
+      }
     } catch {
       setMsgs((c) => c.filter((m) => m.id !== tempId));
       setText(t);
@@ -161,6 +168,7 @@ export default function Chat({ code }: { code: string }) {
         <div ref={bottom} />
       </div>
 
+      {notice && <div className="notice">{notice}</div>}
       <form
         className="composer"
         onSubmit={(e) => {
@@ -170,6 +178,7 @@ export default function Chat({ code }: { code: string }) {
       >
         <input
           value={text}
+          maxLength={500}
           onChange={(e) => setText(e.target.value)}
           onCompositionStart={() => (composing.current = true)}
           onCompositionEnd={() => (composing.current = false)}
