@@ -2,8 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "LangChat 中英聊天",
-  description: "Scan, chat. Chinese ⇄ English, auto-translated.",
+  title: "LangChat 中英韩聊天",
+  description: "Scan, chat. Chinese, English & Korean, auto-translated.",
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 

@@ -27,7 +27,8 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ cod
     return NextResponse.json({ error: "slow down" }, { status: 429 });
   }
 
-  const translation = await translate(text);
-  const message = await addMessage(code.toUpperCase(), { name, text, translation, from: detect(text) });
+  const from = detect(text);
+  const translations = await translate(text, from);
+  const message = await addMessage(code.toUpperCase(), { name, text, translations, from });
   return NextResponse.json({ message });
 }

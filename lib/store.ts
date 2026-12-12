@@ -4,8 +4,8 @@ export type Msg = {
   id: number;
   name: string;
   text: string;
-  translation: string | null;
-  from: "zh" | "en";
+  translations: Partial<Record<"en" | "zh" | "ko", string>> | null;
+  from: "en" | "zh" | "ko";
   ts: number;
 };
 
